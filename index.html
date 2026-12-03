@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="مراقبة تعليمية لأسعار البيتكوين ومؤشرات RSI وEMA مع محفظة افتراضية">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>AI Trading Monitor</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--muted:#9aa9bd;--text:#edf3fb;--line:#26354b;--green:#35c98b;--red:#ff7272;--yellow:#f2c66d}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#101b2d,#0b1220 45%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+    main{max-width:760px;margin:auto;padding:20px 16px 40px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    h1{font-size:21px;margin:0} .sub{font-size:12px;color:var(--muted);margin-top:5px}
+    .pill{font-size:11px;padding:6px 10px;border-radius:30px;background:#163c34;color:#8df0c1;border:1px solid #24644f}
+    .hero,.card{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:13px;box-shadow:0 10px 30px #0002}
+    .hero-label,.label{color:var(--muted);font-size:12px}
+    .price{font-size:34px;font-weight:750;letter-spacing:-1px;margin:5px 0}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .value{font-size:25px;font-weight:700;margin:7px 0 3px}
+    .status{font-size:12px;color:var(--muted)}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    button{border:0;border-radius:12px;padding:12px 16px;background:#2868d8;color:white;font-weight:700;font-size:14px;cursor:pointer}
+    button:disabled{opacity:.6} .secondary{background:#26354b}
+    .note{font-size:12px;color:var(--muted);line-height:1.7}
+    .signal{font-weight:700;color:var(--yellow)} .good{color:var(--green)} .bad{color:var(--red)}
+    .tablewrap{overflow:auto} table{width:100%;border-collapse:collapse;font-size:12px} th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)} th{color:var(--muted);font-weight:500}
+    .footer{text-align:center;color:var(--muted);font-size:11px;margin-top:22px;line-height:1.7}
+    @media(min-width:600px){main{padding-top:30px}.hero{padding:22px}.price{font-size:42px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>AI Trading Monitor</h1><div class="sub">مراقبة وتحليل تعليمي للسوق</div></div>
+    <span class="pill">محاكاة فقط · DEMO</span>
+  </header>
+
+  <section class="hero">
+    <div class="row"><span class="hero-label">Bitcoin / USD</span><span class="label" id="updated">لم يتم التحديث بعد</span></div>
+    <div class="price" id="price">—</div>
+    <div class="status" id="priceStatus">جارٍ تحميل السعر...</div>
+  </section>
+
+  <section class="grid">
+    <div class="card"><div class="label">RSI (14)</div><div class="value" id="rsi">—</div><div class="status" id="rsiStatus">بانتظار البيانات</div></div>
+    <div class="card"><div class="label">EMA 9</div><div class="value" id="ema9">—</div><div class="status">متوسط قصير المدى</div></div>
+    <div class="card"><div class="label">EMA 21</div><div class="value" id="ema21">—</div><div class="status">متوسط أطول نسبياً</div></div>
+    <div class="card"><div class="label">المحفظة الافتراضية</div><div class="value">$50.00</div><div class="status">رصيد تجريبي ثابت</div></div>
+  </section>
+
+  <section class="card">
+    <div class="row"><strong>قراءة المؤشرات</strong><span id="signal" class="signal">بانتظار البيانات</span></div>
+    <p class="note" id="explain">سيتم عرض قراءة تعليمية تجمع RSI وEMA بعد تحميل البيانات. هذه الإشارات ليست توقعاً مضموناً للسعر.</p>
+    <div class="row" style="margin-top:12px">
+      <button id="refresh">تحديث البيانات</button>
+      <button id="install" class="secondary" hidden>تثبيت التطبيق</button>
+    </div>
+    <div class="note" id="message" aria-live="polite" style="margin-top:10px">مصدر البيانات: Coinbase public market data.</div>
+  </section>
+
+  <section class="card">
+    <strong>آخر 10 قراءات تاريخية (ساعة)</strong>
+    <div class="tablewrap" style="margin-top:10px">
+      <table><thead><tr><th>الترتيب</th><th>السعر (USD)</th></tr></thead><tbody id="history"><tr><td colspan="2">لا توجد بيانات بعد</td></tr></tbody></table>
+    </div>
+  </section>
+
+  <div class="footer">
+    هذا التطبيق للتعلّم والمحاكاة فقط. لا ينفّذ أوامر شراء أو بيع ولا يتصل بحساب تداول.<br>
+    قد تتأخر البيانات أو يتعذر الوصول إليها حسب الشبكة أو توفر الخدمة.
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let deferredPrompt = null;
+const money = n => Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function ema(values, period){
+  const k=2/(period+1); let out=values[0];
+  for(let i=1;i<values.length;i++) out=values[i]*k+out*(1-k);
+  return out;
+}
+function rsi(values, period=14){
+  if(values.length<=period) return NaN;
+  let gains=0, losses=0;
+  for(let i=1;i<=period;i++){const d=values[i]-values[i-1]; if(d>0)gains+=d;else losses-=d;}
+  let ag=gains/period, al=losses/period;
+  for(let i=period+1;i<values.length;i++){
+    const d=values[i]-values[i-1], g=Math.max(d,0), l=Math.max(-d,0);
+    ag=(ag*(period-1)+g)/period; al=(al*(period-1)+l)/period;
+  }
+  if(al===0) return 100;
+  return 100-(100/(1+ag/al));
+}
+async function loadData(){
+  const btn=$('refresh'); btn.disabled=true; $('message').textContent='جارٍ جلب البيانات...';
+  try{
+    const [spotRes,histRes]=await Promise.all([
+      fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot'),
+      fetch('https://api.coinbase.com/v2/prices/BTC-USD/historic?period=hour')
+    ]);
+    if(!spotRes.ok || !histRes.ok) throw new Error('تعذر جلب البيانات من المصدر');
+    const spot=await spotRes.json(), hist=await histRes.json();
+    const prices=(hist.data?.prices||[]).map(x=>Number(x.price)).filter(Number.isFinite);
+    if(prices.length<22) throw new Error('البيانات التاريخية غير كافية لحساب المؤشرات');
+    const current=Number(spot.data.amount);
+    const rv=rsi(prices), e9=ema(prices,9), e21=ema(prices,21);
+    $('price').textContent='$'+money(current);
+    $('priceStatus').textContent='السعر الفوري حسب آخر استجابة من المصدر';
+    $('rsi').textContent=Number.isFinite(rv)?rv.toFixed(2):'—';
+    $('ema9').textContent='$'+money(e9); $('ema21').textContent='$'+money(e21);
+    let rtxt=rv<30?'أقل من 30 · تشبع بيعي محتمل':rv>70?'أعلى من 70 · تشبع شرائي محتمل':'بين 30 و70 · نطاق متوسط';
+    $('rsiStatus').textContent=rtxt;
+    let sig='محايد', explain='المؤشرات لا تعطي اتجاهاً متوافقاً بوضوح.';
+    if(rv<30 && e9>e21){sig='مراقبة ارتداد محتمل';explain='RSI منخفض وEMA القصير أعلى من الأطول؛ هذه ملاحظة تعليمية وليست إشارة شراء.';}
+    else if(rv>70 && e9<e21){sig='مراقبة ضعف محتمل';explain='RSI مرتفع وEMA القصير أدنى من الأطول؛ هذه ملاحظة تعليمية وليست إشارة بيع.';}
+    else if(e9>e21){sig='ميل صاعد في المتوسطات';explain='EMA 9 أعلى من EMA 21، بينما RSI لا يؤكد حالة تشبع.';}
+    else if(e9<e21){sig='ميل هابط في المتوسطات';explain='EMA 9 أدنى من EMA 21، بينما RSI لا يؤكد حالة تشبع.';}
+    $('signal').textContent=sig; $('explain').textContent=explain;
+    $('history').innerHTML=prices.slice(-10).reverse().map((p,i)=>`<tr><td>${i+1}</td><td>$${money(p)}</td></tr>`).join('');
+    $('updated').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-IQ');
+    $('message').textContent='تم تحديث البيانات بنجاح.';
+  }catch(e){$('message').textContent='لم ينجح التحديث: '+e.message+' — حاول مرة أخرى لاحقاً.';}
+  finally{btn.disabled=false;}
+}
+$('refresh').addEventListener('click',loadData);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('install').hidden=false;});
+$('install').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('install').hidden=true;});
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+loadData();
+</script>
+</body>
+</html>
