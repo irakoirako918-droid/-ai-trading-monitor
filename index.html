@@ -135,6 +135,7 @@ async function loadData(){
     $('updated').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-IQ');
     $('message').textContent='تم تحديث البيانات بنجاح.';
     updateWallet();
+    if (autoTrading) runAutoSimulation(current, rv, e9, e21);
   }catch(e){$('message').textContent='لم ينجح التحديث: '+e.message+' — حاول مرة أخرى لاحقاً.';}
   finally{btn.disabled=false;}
 }
@@ -221,7 +222,43 @@ document.getElementById('autoTrade').addEventListener('click', function () {
 });
 document.getElementById('buyBTC')
   .addEventListener('click', buyBitcoin);
+function runAutoSimulation(current, rv, e9, e21) {
+  if (!Number.isFinite(current) || current <= 0) return;
 
+  // شراء افتراضي عند تحقق الشرط، إذا لم تكن لدينا كمية BTC
+  if (rv < 30 && e9 > e21 && btcHoldings === 0 && virtualBalance >= 10) {
+    const amount = 10;
+    btcHoldings += amount / current;
+    virtualBalance -= amount;
+
+    tradeHistory.push({
+      type: 'شراء تلقائي',
+      price: current,
+      amount: amount
+    });
+
+    document.getElementById('tradeMessage').textContent =
+      'تم الشراء الافتراضي التلقائي';
+  }
+
+  // بيع افتراضي عند تحقق الشرط، إذا كنا نملك BTC
+  else if (rv > 70 && e9 < e21 && btcHoldings > 0) {
+    const amount = btcHoldings * current;
+    virtualBalance += amount;
+    btcHoldings = 0;
+
+    tradeHistory.push({
+      type: 'بيع تلقائي',
+      price: current,
+      amount: amount
+    });
+
+    document.getElementById('tradeMessage').textContent =
+      'تم البيع الافتراضي التلقائي';
+  }
+
+  updateWallet();
+}
 document.getElementById('sellBTC')
   .addEventListener('click', sellBitcoin);
 </script>
