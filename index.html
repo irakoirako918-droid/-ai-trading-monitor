@@ -84,6 +84,7 @@
   </div>
 <script>
 const $ = id => document.getElementById(id);
+ let prices = []; 
 let deferredPrompt = null;
 const money = n => Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 function ema(values, period){
@@ -112,7 +113,7 @@ async function loadData(){
     ]);
     if(!spotRes.ok || !histRes.ok) throw new Error('تعذر جلب البيانات من المصدر');
     const spot=await spotRes.json(), hist=await histRes.json();
-    const prices=(hist.data?.prices||[]).map(x=>Number(x.price)).filter(Number.isFinite);
+     prices=(hist.data?.prices||[]).map(x=>Number(x.price)).filter(Number.isFinite);
     if(prices.length<22) throw new Error('البيانات التاريخية غير كافية لحساب المؤشرات');
     const current=Number(spot.data.amount);
     const rv=rsi(prices), e9=ema(prices,9), e21=ema(prices,21);
