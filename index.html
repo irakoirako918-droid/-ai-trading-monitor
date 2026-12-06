@@ -80,6 +80,8 @@
   <p>قيمة المحفظة: <span id="walletValue">$50.00</span></p>
   <button id="buyBTC">شراء افتراضي</button>
   <button id="sellBTC">بيع افتراضي</button>
+    <button id="autoTrade">تشغيل التداول التلقائي</button>
+<p id="autoStatus">التداول التلقائي متوقف</p>
   <p id="tradeMessage"></p>
   </div>
 <script>
@@ -206,7 +208,17 @@ function sellBitcoin() {
   document.getElementById('tradeMessage').textContent =
     'تم البيع الافتراضي بنجاح';
 }
+let autoTrading = false;
 
+document.getElementById('autoTrade').addEventListener('click', function () {
+  autoTrading = !autoTrading;
+
+  document.getElementById('autoStatus').textContent =
+    autoTrading ? 'التداول الافتراضي التلقائي يعمل' : 'التداول التلقائي متوقف';
+
+  this.textContent =
+    autoTrading ? 'إيقاف التداول التلقائي' : 'تشغيل التداول التلقائي';
+});
 document.getElementById('buyBTC')
   .addEventListener('click', buyBitcoin);
 
