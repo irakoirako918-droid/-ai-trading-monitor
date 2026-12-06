@@ -73,6 +73,15 @@
     قد تتأخر البيانات أو يتعذر الوصول إليها حسب الشبكة أو توفر الخدمة.
   </div>
 </main>
+  <div class="card">
+  <h2>💰 المحفظة الافتراضية</h2>
+  <p>الرصيد: <span id="walletBalance">$50.00</span></p>
+  <p>كمية BTC: <span id="btcHoldings">0.00000000</span></p>
+  <p>قيمة المحفظة: <span id="walletValue">$50.00</span></p>
+  <button id="buyBTC">شراء افتراضي</button>
+  <button id="sellBTC">بيع افتراضي</button>
+  <p id="tradeMessage"></p>
+  </div>
 <script>
 const $ = id => document.getElementById(id);
 let deferredPrompt = null;
@@ -122,6 +131,7 @@ async function loadData(){
     $('history').innerHTML=prices.slice(-10).reverse().map((p,i)=>`<tr><td>${i+1}</td><td>$${money(p)}</td></tr>`).join('');
     $('updated').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-IQ');
     $('message').textContent='تم تحديث البيانات بنجاح.';
+    updateWallet();
   }catch(e){$('message').textContent='لم ينجح التحديث: '+e.message+' — حاول مرة أخرى لاحقاً.';}
   finally{btn.disabled=false;}
 }
@@ -130,6 +140,77 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPro
 $('install').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('install').hidden=true;});
 if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 loadData();
+  // المحفظة الافتراضية
+let virtualBalance = 50;
+let btcHoldings = 0;
+let tradeHistory = [];
+
+function updateWallet() {
+  const price = prices[prices.length - 1] || 0;
+
+  document.getElementById('walletBalance').textContent =
+    '$' + virtualBalance.toFixed(2);
+
+  document.getElementById('btcHoldings').textContent =
+    btcHoldings.toFixed(8);
+
+  document.getElementById('walletValue').textContent =
+    '$' + (virtualBalance + btcHoldings * price).toFixed(2);
+}
+
+function buyBitcoin() {
+  const price = prices[prices.length - 1];
+
+  if (!price || virtualBalance <= 0) {
+    return;
+  }
+
+  const amount = Math.min(10, virtualBalance);
+  const btc = amount / price;
+
+  virtualBalance -= amount;
+  btcHoldings += btc;
+
+  tradeHistory.push({
+    type: 'شراء',
+    price: price,
+    amount: amount
+  });
+
+  updateWallet();
+  document.getElementById('tradeMessage').textContent =
+    'تم الشراء الافتراضي بنجاح';
+}
+
+function sellBitcoin() {
+  const price = prices[prices.length - 1];
+
+  if (!price || btcHoldings <= 0) {
+    return;
+  }
+
+  const btc = btcHoldings;
+  const amount = btc * price;
+
+  virtualBalance += amount;
+  btcHoldings = 0;
+
+  tradeHistory.push({
+    type: 'بيع',
+    price: price,
+    amount: amount
+  });
+
+  updateWallet();
+  document.getElementById('tradeMessage').textContent =
+    'تم البيع الافتراضي بنجاح';
+}
+
+document.getElementById('buyBTC')
+  .addEventListener('click', buyBitcoin);
+
+document.getElementById('sellBTC')
+  .addEventListener('click', sellBitcoin);
 </script>
 </body>
 </html>
