@@ -78,6 +78,7 @@
   <p>الرصيد: <span id="walletBalance">$50.00</span></p>
   <p>كمية BTC: <span id="btcHoldings">0.00000000</span></p>
   <p>قيمة المحفظة: <span id="walletValue">$50.00</span></p>
+    <p>الربح / الخسارة: <span id="profit">$0.00</span></p>
   <button id="buyBTC">شراء افتراضي</button>
   <button id="sellBTC">بيع افتراضي</button>
     <button id="autoTrade">تشغيل التداول التلقائي</button>
@@ -164,6 +165,11 @@ function updateWallet() {
 
   document.getElementById('walletValue').textContent =
     '$' + (virtualBalance + btcHoldings * price).toFixed(2);
+  const totalValue = virtualBalance + btcHoldings * price;
+const profit = totalValue - 50;
+
+document.getElementById('profit').textContent =
+  (profit >= 0 ? '+$' : '-$') + Math.abs(profit).toFixed(2);
 }
 
 function buyBitcoin() {
